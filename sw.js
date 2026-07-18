@@ -1,4 +1,4 @@
-const CACHE = 'envtools-v1';
+const CACHE = 'envtools-v2';
 const ASSETS = [
   './',
   './index.html',
