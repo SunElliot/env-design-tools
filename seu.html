@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Single Event Upset (SEU) Rate Estimator — Free Online Tool</title>
+<meta name="description" content="Free single event upset rate estimator for spacecraft memory. Order-of-magnitude upsets per day from memory size, orbit class and device sensitivity, with EDAC scrubbing notes.">
+<meta name="keywords" content="single event upset, SEU rate, memory upsets, EDAC scrubbing, radiation effects, spacecraft electronics">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/seu.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Single Event Upset (SEU) Rate Estimator">
+<meta property="og:description" content="Upsets per day from memory size, orbit and device class — with EDAC notes.">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Single Event Upset Rate Estimator","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <a class="home" href="index.html" style="display:block;text-decoration:none">← All tools</a>
+  <ul class="toolnav">
+    <li class="grp">Radiation</li>
+    <li><a href="tid.html">Total Dose (TID)</a></li>
+    <li><a href="seu.html" class="active">Single Event Upsets</a></li>
+    <li class="grp">Environment</li>
+    <li><a href="atomic-oxygen.html">Atomic Oxygen</a></li>
+    <li><a href="debris.html">Debris &amp; Meteoroids</a></li>
+    <li class="grp">Reliability</li>
+    <li><a href="reliability.html">Reliability &amp; Redundancy</a></li>
+    <li class="grp">Reference</li>
+    <li><a href="reference.html">Environments &amp; Part Classes</a></li>
+  </ul>
+</aside>
+<div class="pagemain">
+
+<header>
+  <h1>⚡ Single Event Upset (SEU) Rate Estimator</h1>
+  <p>Upsets per day from memory size, orbit &amp; device class · MTBU · EDAC sizing notes</p>
+</header>
+
+<div class="wrap">
+  <div class="preset-bar">
+    <button data-preset="obc">OBC 256 Mbit SDRAM, SSO</button>
+    <button data-preset="mass">Mass memory 64 Gbit, LEO</button>
+    <button data-preset="geo">GEO controller, rad-hard</button>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="dot"></span>Inputs</h2>
+      <div class="row">
+        <label>Memory size<span class="hint">Mbit total sensitive bits</span></label>
+        <input type="number" id="mem" value="256" step="any">
+      </div>
+      <div class="row">
+        <label>Orbit class<span class="hint">sets the per-bit rate</span></label>
+        <select id="orbit" style="width:230px;text-align:left">
+          <option value="leolow">LEO low-inclination</option>
+          <option value="sso" selected>LEO polar / SSO</option>
+          <option value="meo">MEO</option>
+          <option value="geo">GEO</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Device sensitivity<span class="hint">relative to typical commercial SRAM/SDRAM</span></label>
+        <select id="dev" style="width:230px;text-align:left">
+          <option value="1" selected>Commercial SRAM/SDRAM (×1)</option>
+          <option value="0.3">Modern FLASH / DDR (×0.3)</option>
+          <option value="0.01">Rad-hard / SOI (×0.01)</option>
+          <option value="custom">Custom factor (below)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Custom sensitivity factor<span class="hint">× the baseline rate</span></label>
+        <input type="number" id="fac" value="1" step="any">
+      </div>
+      <div class="row">
+        <label>Scrub / readback interval<span class="hint">hours — for the double-bit note</span></label>
+        <input type="number" id="scrub" value="24" step="any">
+      </div>
+      <div class="note" id="seunote"></div>
+    </div>
+
+    <div class="card results">
+      <h2><span class="dot"></span>Results</h2>
+      <div class="resgrid">
+        <div class="metric"><div class="k">Per-bit rate used</div><div class="v"><span id="r_rate">–</span> <span class="u">upsets/bit·day</span></div></div>
+        <div class="metric"><div class="k">System upset rate</div><div class="v"><span id="r_sys">–</span> <span class="u">upsets/day</span></div></div>
+        <div class="metric"><div class="k">Mean time between upsets</div><div class="v"><span id="r_mtbu">–</span> <span class="u"></span></div></div>
+        <div class="metric"><div class="k">Upsets per scrub interval</div><div class="v"><span id="r_scr">–</span> <span class="u"></span></div></div>
+      </div>
+      <div id="seuBox" class="margin-box margin-good">–</div>
+    </div>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>📖 How to use</h2>
+    <ol class="howto">
+      <li><span class="en-only">Enter the total <b>sensitive memory</b> and the <b>orbit</b>; the per-bit rates are typical heritage values (galactic cosmic rays + trapped protons, incl. SAA for LEO).</span><span class="zh-only">输入总<b>敏感存储容量</b>与<b>轨道</b>；单比特翻转率为典型飞行统计值（银河宇宙线 + 俘获质子，LEO 含南大西洋异常区）。</span></li>
+      <li><span class="en-only">Upsets are a fact of life — the design answer is <b>EDAC + scrubbing</b>, not avoidance; the tool shows expected upsets per scrub interval (keep it ≪ 2 per protected word region).</span><span class="zh-only">翻转不可避免——设计对策是 <b>EDAC + 定期刷新</b>而非回避；工具给出每个刷新周期的期望翻转数（应远小于每个纠错字 2 个）。</span></li>
+      <li><span class="en-only">Solar particle events raise rates 10–1000× for hours-days; latch-up (SEL) is a separate, destructive concern needing current limiting.</span><span class="zh-only">太阳质子事件可使速率升高 10–1000 倍并持续数小时至数天；单粒子锁定（SEL）是另一类破坏性效应，需限流保护。</span></li>
+      <li><span class="en-only">Order-of-magnitude only — real rates need device test data (CREME96/OMERE with measured cross-sections).</span><span class="zh-only">仅为量级估计——真实速率需器件试验数据（CREME96/OMERE + 实测截面）。</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="article en-only">
+      <h2>SEU rates and mitigation</h2>
+      <p>Typical per-bit rates for commercial memory: LEO low-inclination ~1×10⁻⁸, polar/SSO ~3×10⁻⁸, GEO ~1×10⁻⁷, MEO ~2×10⁻⁷ upsets/bit·day. System rate = bits × rate × sensitivity.</p>
+      <p>With single-error-correct EDAC, failures need two upsets in one code word between scrubs — the scrub interval sets that probability. Uncorrected memories accumulate errors linearly; large mass memories see many upsets daily and are designed around it.</p>
+      <p>All computation runs locally in your browser.</p>
+    </div>
+    <div class="article zh-only">
+      <h2>SEU 速率与对策</h2>
+      <p>商用存储器典型单比特速率：低倾角 LEO 约 1×10⁻⁸、极轨/SSO 约 3×10⁻⁸、GEO 约 1×10⁻⁷、MEO 约 2×10⁻⁷ 翻转/比特·天。系统速率 = 比特数 × 速率 × 敏感度。</p>
+      <p>采用单纠错 EDAC 后，只有同一码字在两次刷新之间发生两次翻转才会失效——刷新周期决定该概率。不加纠错的存储器误码线性累积；大容量存储每天翻转很多次，设计上必须以此为前提。</p>
+      <p>全部计算在你的浏览器本地完成。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer>Free SEU rate estimator · memory upsets by orbit · nothing leaves your browser.</footer>
+
+<script src="share.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+const RATES={leolow:1e-8,sso:3e-8,meo:2e-7,geo:1e-7};   // upsets/bit-day, commercial baseline
+
+function compute(){
+  const mem=num('mem')*1e6;
+  const base=RATES[$('orbit').value];
+  const dsel=$('dev').value;
+  const fac=dsel==='custom'?Math.max(num('fac'),0):parseFloat(dsel);
+  if(mem<=0) return;
+  const rate=base*fac;
+  const sys=mem*rate;
+  const mtbuH=sys>0?24/sys:0;
+  const scrubH=num('scrub');
+  const perScrub=sys*scrubH/24;
+  const f2=x=>x.toFixed(2);
+  $('r_rate').textContent=rate.toExponential(1);
+  $('r_sys').textContent=sys>=10?Math.round(sys).toLocaleString('en-US'):f2(sys);
+  $('r_mtbu').textContent=sys<=0?'–':(mtbuH>=48?f2(mtbuH/24)+t(' days',' 天'):f2(mtbuH)+' h');
+  $('r_scr').textContent=f2(perScrub);
+  const box=$('seuBox');
+  if(sys<1){
+    box.className='margin-box margin-good';
+    box.textContent=t('~'+f2(sys)+' upsets/day — light EDAC load; still protect critical registers (TMR).','约每天 '+f2(sys)+' 次翻转——EDAC 负担轻；关键寄存器仍应三模冗余。');
+  }else if(sys<50){
+    box.className='margin-box margin-warn';
+    box.textContent=t('~'+f2(sys)+' upsets/day — EDAC with periodic scrubbing is mandatory.','约每天 '+f2(sys)+' 次翻转——必须配 EDAC 并定期刷新。');
+  }else{
+    box.className='margin-box margin-bad';
+    box.textContent=t('~'+Math.round(sys)+' upsets/day — architect for continuous correction (EDAC + frequent scrub + region retirement).','约每天 '+Math.round(sys)+' 次翻转——需按持续纠错架构设计（EDAC + 高频刷新 + 坏区退役）。');
+  }
+  $('seunote').textContent=t('Solar particle events raise these rates 10–1000× temporarily.','太阳质子事件可使速率暂时升高 10–1000 倍。');
+}
+const presets={
+  obc:{mem:256,orbit:'sso',dev:'1',fac:1,scrub:24},
+  mass:{mem:64000,orbit:'leolow',dev:'0.3',fac:1,scrub:4},
+  geo:{mem:64,orbit:'geo',dev:'0.01',fac:1,scrub:24},
+};
+document.querySelectorAll('.preset-bar button').forEach(b=>b.addEventListener('click',()=>{
+  const c=presets[b.dataset.preset];for(const k in c)$(k).value=c[k];compute();}));
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',compute));
+if(window.ShareTool) ShareTool.apply();
+compute();
+if(window.ShareTool) ShareTool.initButton();
+if(window.onLang) window.onLang(compute);
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

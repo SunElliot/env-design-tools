@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spacecraft Reliability & Redundancy Calculator — Free Online Tool</title>
+<meta name="description" content="Free spacecraft reliability calculator. Series chain of units with MTBF and redundancy schemes (single, hot/cold duplex, 2-of-3) — exponential reliability at mission time and the weakest link.">
+<meta name="keywords" content="reliability calculator, MTBF, redundancy, hot standby, cold standby, 2 of 3 voting, spacecraft reliability block diagram">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/reliability.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spacecraft Reliability & Redundancy Calculator">
+<meta property="og:description" content="Series units with redundancy schemes — system reliability at mission time.">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Spacecraft Reliability & Redundancy Calculator","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="manifest" href="manifest.json">
+<style>
+.rel{width:100%;border-collapse:collapse;font-size:.85rem}
+.rel th{text-align:left;padding:6px;color:var(--muted);font-weight:600;border-bottom:1px solid #e2e8f0}
+.rel td{padding:3px 4px}
+.rel input[type=text]{width:160px}
+.rel input[type=number]{width:80px}
+.rel select{width:150px}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <a class="home" href="index.html" style="display:block;text-decoration:none">← All tools</a>
+  <ul class="toolnav">
+    <li class="grp">Radiation</li>
+    <li><a href="tid.html">Total Dose (TID)</a></li>
+    <li><a href="seu.html">Single Event Upsets</a></li>
+    <li class="grp">Environment</li>
+    <li><a href="atomic-oxygen.html">Atomic Oxygen</a></li>
+    <li><a href="debris.html">Debris &amp; Meteoroids</a></li>
+    <li class="grp">Reliability</li>
+    <li><a href="reliability.html" class="active">Reliability &amp; Redundancy</a></li>
+    <li class="grp">Reference</li>
+    <li><a href="reference.html">Environments &amp; Part Classes</a></li>
+  </ul>
+</aside>
+<div class="pagemain">
+
+<header>
+  <h1>🧩 Spacecraft Reliability &amp; Redundancy Calculator</h1>
+  <p>Series chain with per-unit MTBF &amp; redundancy scheme · system reliability at mission time</p>
+</header>
+
+<div class="wrap">
+  <div class="preset-bar">
+    <button data-preset="smallsat">Smallsat, selective redundancy</button>
+    <button data-preset="single">Single-string CubeSat</button>
+    <button data-preset="full">Fully redundant GEO</button>
+    <button data-preset="clear">Clear table</button>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h2><span class="dot"></span>Series Units</h2>
+      <p class="en-only" style="color:var(--muted);font-size:.82rem;margin:0 0 10px">One row per function in the series chain. Blank/zero MTBF rows are ignored. All schemes assume exponential (random) failures and perfect switching.</p>
+      <p class="zh-only" style="color:var(--muted);font-size:.82rem;margin:0 0 10px">串联链中每个功能一行；MTBF 留空/为 0 忽略。各方案均假设指数（随机）失效与理想切换。</p>
+      <div style="overflow-x:auto">
+      <table class="rel" id="reltable">
+        <tr><th></th><th>Unit</th><th>MTBF (yr)</th><th>Scheme</th><th style="text-align:right">R(t)</th></tr>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>Mission</h2>
+      <div class="row">
+        <label>Mission time<span class="hint">years</span></label>
+        <input type="number" id="life" value="5" step="any">
+      </div>
+      <div class="row">
+        <label>Reliability requirement<span class="hint">e.g. 0.85 at EOL (0 = none)</span></label>
+        <input type="number" id="req" value="0.85" step="any" min="0" max="1">
+      </div>
+      <div class="note" id="rlnote"></div>
+    </div>
+
+    <div class="card results">
+      <h2><span class="dot"></span>Results</h2>
+      <div class="resgrid">
+        <div class="metric"><div class="k">System reliability R(t)</div><div class="v"><span id="r_sys">–</span> <span class="u"></span></div></div>
+        <div class="metric"><div class="k">System failure probability</div><div class="v"><span id="r_fail">–</span> <span class="u">%</span></div></div>
+        <div class="metric"><div class="k">Weakest link</div><div class="v"><span id="r_weak">–</span> <span class="u"></span></div></div>
+        <div class="metric"><div class="k">Units in chain</div><div class="v"><span id="r_n">–</span> <span class="u"></span></div></div>
+      </div>
+      <div id="rlBox" class="margin-box margin-good">–</div>
+    </div>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>📖 How to use</h2>
+    <ol class="howto">
+      <li><span class="en-only">List the functions that must all work (series chain) with each unit's <b>MTBF</b> and <b>redundancy scheme</b>.</span><span class="zh-only">列出必须全部正常的功能（串联链），填每个单机的 <b>MTBF</b> 与<b>冗余方案</b>。</span></li>
+      <li><span class="en-only">Cold standby beats hot standby on paper (the spare doesn't age) but needs detection + switching; 2-of-3 voting adds fault detection for computers.</span><span class="zh-only">冷备份账面优于热备份（备份件不老化）但依赖故障检测与切换；2/3 表决还能提供故障定位，常用于计算机。</span></li>
+      <li><span class="en-only">The <b>weakest link</b> column shows where redundancy buys the most — upgrade the lowest R(t) unit first.</span><span class="zh-only"><b>最薄弱环节</b>指明冗余投资方向——优先加强 R(t) 最低的单机。</span></li>
+      <li><span class="en-only">Real budgets add wear-out items (wheels, batteries), common-cause factors and switch reliability — treat this as the first-order skeleton.</span><span class="zh-only">真实预算还需计入损耗型器件（动量轮、电池）、共因失效与切换开关可靠度——本页为一阶骨架。</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="article en-only">
+      <h2>Reliability mathematics</h2>
+      <p>Exponential unit: <code>R = e^(−t/MTBF)</code>. Schemes: hot duplex <code>1−(1−R)²</code>; cold duplex (ideal switch) <code>e^(−λt)(1+λt)</code>; 2-of-3 voting <code>3R²−2R³</code>. Series system: <code>R_sys = Π R_i</code>.</p>
+      <p>Note the 2-of-3 subtlety: it is <em>less</em> reliable than a single unit for very long missions (three chances to fail, needs two alive) — its value is masking and detection, not endurance. Cold standby roughly doubles the effective life of the weakest units.</p>
+      <p>All computation runs locally in your browser.</p>
+    </div>
+    <div class="article zh-only">
+      <h2>可靠性数学</h2>
+      <p>指数单机：<code>R = e^(−t/MTBF)</code>。方案：热双机 <code>1−(1−R)²</code>；冷双机（理想切换）<code>e^(−λt)(1+λt)</code>；三取二表决 <code>3R²−2R³</code>。串联系统：<code>R_系统 = Π R_i</code>。</p>
+      <p>注意三取二的微妙之处：任务很长时它反而<em>低于</em>单机（三个失效机会、需两个存活）——其价值在于故障屏蔽与检测，不在寿命。冷备份大致可将薄弱单机的等效寿命翻倍。</p>
+      <p>全部计算在你的浏览器本地完成。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer>Free spacecraft reliability calculator · series chain with redundancy · nothing leaves your browser.</footer>
+
+<script src="share.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+const NROWS=10;
+
+(function buildRows(){
+  const tb=$('reltable');
+  const opts='<option value="single">Single</option>'+
+    '<option value="hot">Duplex hot</option>'+
+    '<option value="cold">Duplex cold</option>'+
+    '<option value="2oo3">2-of-3 voting</option>';
+  for(let ix=1;ix<=NROWS;ix++){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:var(--muted)">'+ix+'</td>'+
+      '<td><input type="text" id="rl_n_'+ix+'" placeholder="—"></td>'+
+      '<td><input type="number" id="rl_m_'+ix+'" step="any" min="0"></td>'+
+      '<td><select id="rl_s_'+ix+'">'+opts+'</select></td>'+
+      '<td style="text-align:right;font-variant-numeric:tabular-nums" id="rl_r_'+ix+'">–</td>';
+    tb.appendChild(tr);
+  }
+})();
+
+function unitR(mtbf,scheme,tYr){
+  const lam=1/mtbf;
+  const R=Math.exp(-lam*tYr);
+  switch(scheme){
+    case 'hot': return 1-(1-R)*(1-R);
+    case 'cold': return Math.exp(-lam*tYr)*(1+lam*tYr);
+    case '2oo3': return 3*R*R-2*R*R*R;
+    default: return R;
+  }
+}
+function compute(){
+  const tYr=num('life');
+  if(tYr<=0) return;
+  let sys=1,count=0,weak=null;
+  for(let ix=1;ix<=NROWS;ix++){
+    const m=num('rl_m_'+ix);
+    $('rl_r_'+ix).textContent='–';
+    if(m<=0) continue;
+    const R=unitR(m,$('rl_s_'+ix).value,tYr);
+    $('rl_r_'+ix).textContent=R.toFixed(4);
+    sys*=R; count++;
+    if(!weak||R<weak.R) weak={ix,R};
+  }
+  const f4=x=>x.toFixed(4);
+  if(!count){ $('r_sys').textContent='–'; $('r_n').textContent='0'; return; }
+  $('r_sys').textContent=f4(sys);
+  $('r_fail').textContent=((1-sys)*100).toFixed(2);
+  $('r_weak').textContent=($('rl_n_'+weak.ix).value||('#'+weak.ix))+' ('+weak.R.toFixed(3)+')';
+  $('r_n').textContent=count;
+  const req=num('req');
+  const box=$('rlBox');
+  if(req<=0){
+    box.className='margin-box margin-warn';
+    box.textContent=t('R(t) = '+f4(sys)+' at '+tYr+' yr — set a requirement for a verdict.','任务 '+tYr+' 年时 R(t) = '+f4(sys)+'——填写指标要求以获得结论。');
+  }else if(sys>=req){
+    box.className='margin-box margin-good';
+    box.textContent=t('Meets the requirement: '+f4(sys)+' ≥ '+req+'.','满足指标：'+f4(sys)+' ≥ '+req+'。');
+  }else{
+    box.className='margin-box margin-bad';
+    box.textContent=t('Below the requirement: '+f4(sys)+' < '+req+' — add redundancy at the weakest link first.','低于指标：'+f4(sys)+' < '+req+'——优先在最薄弱环节增加冗余。');
+  }
+  $('rlnote').textContent=t('Exponential failures, perfect switching, no common cause.','假设指数失效、理想切换、无共因失效。');
+}
+function fillRows(rows){
+  for(let ix=1;ix<=NROWS;ix++){
+    const r=rows[ix-1]||['','','single'];
+    $('rl_n_'+ix).value=r[0]; $('rl_m_'+ix).value=r[1]; $('rl_s_'+ix).value=r[2]||'single';
+  }
+  compute();
+}
+const presets={
+  smallsat:{rows:[
+    ['OBC',20,'cold'],
+    ['EPS / PCDU',30,'single'],
+    ['TT&C transponder',25,'hot'],
+    ['ADCS sensors+wheels',15,'single'],
+    ['Payload',20,'single'],
+    ['Propulsion',40,'single'],
+  ],life:5,req:0.85},
+  single:{rows:[
+    ['OBC',15,'single'],
+    ['EPS',20,'single'],
+    ['Radio',20,'single'],
+    ['ADCS',12,'single'],
+    ['Payload',15,'single'],
+  ],life:2,req:0.7},
+  full:{rows:[
+    ['OBC',20,'2oo3'],
+    ['EPS / PCDU',30,'hot'],
+    ['TT&C transponder',25,'hot'],
+    ['ADCS',15,'cold'],
+    ['Payload chain',20,'hot'],
+    ['Propulsion',40,'hot'],
+  ],life:15,req:0.8},
+};
+document.querySelectorAll('.preset-bar button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.preset==='clear'){ fillRows([]); return; }
+  const c=presets[b.dataset.preset];
+  fillRows(c.rows);
+  $('life').value=c.life; $('req').value=c.req;
+  compute();
+}));
+document.addEventListener('input',e=>{ if(e.target.matches('input,select')) compute(); });
+const hadQuery=window.ShareTool?ShareTool.apply():false;
+if(!hadQuery) fillRows(presets.smallsat.rows);
+compute();
+if(window.ShareTool) ShareTool.initButton();
+if(window.onLang) window.onLang(compute);
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

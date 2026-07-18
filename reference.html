@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Environments & Part Classes Reference — Free Online Tool</title>
+<meta name="description" content="Quick reference for space environment and reliability design: radiation belts and SAA, typical TID by orbit, part radiation classes, solar cycle, and reliability rules of thumb.">
+<meta name="keywords" content="radiation belts, south atlantic anomaly, rad-hard part classes, solar cycle F10.7, space environment reference, reliability standards">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/reference.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Space Environments & Part Classes Reference">
+<meta property="og:description" content="Belts, SAA, typical doses, part classes, solar cycle and reliability rules.">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <a class="home" href="index.html" style="display:block;text-decoration:none">← All tools</a>
+  <ul class="toolnav">
+    <li class="grp">Radiation</li>
+    <li><a href="tid.html">Total Dose (TID)</a></li>
+    <li><a href="seu.html">Single Event Upsets</a></li>
+    <li class="grp">Environment</li>
+    <li><a href="atomic-oxygen.html">Atomic Oxygen</a></li>
+    <li><a href="debris.html">Debris &amp; Meteoroids</a></li>
+    <li class="grp">Reliability</li>
+    <li><a href="reliability.html">Reliability &amp; Redundancy</a></li>
+    <li class="grp">Reference</li>
+    <li><a href="reference.html" class="active">Environments &amp; Part Classes</a></li>
+  </ul>
+</aside>
+<div class="pagemain">
+
+<header>
+  <h1>📚 Space Environments &amp; Part Classes</h1>
+  <p>Radiation belts &amp; SAA · typical doses by orbit · part classes · solar cycle · reliability rules</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2><span class="dot"></span>Radiation Environment by Orbit</h2>
+    <table>
+      <tr><th><span class="en-only">Orbit</span><span class="zh-only">轨道</span></th><th><span class="en-only">Dominant source</span><span class="zh-only">主要来源</span></th><th><span class="en-only">TID behind 3 mm Al</span><span class="zh-only">3 mm 铝后 TID</span></th><th><span class="en-only">Notes</span><span class="zh-only">备注</span></th></tr>
+      <tr><td>LEO &lt; 600 km, i &lt; 60°</td><td><span class="en-only">SAA protons</span><span class="zh-only">南大西洋异常区质子</span></td><td>1–3 krad/yr</td><td><span class="en-only">Mildest environment</span><span class="zh-only">最温和</span></td></tr>
+      <tr><td><span class="en-only">LEO polar / SSO</span><span class="zh-only">极轨 / 太阳同步</span></td><td><span class="en-only">SAA + horn electrons + GCR</span><span class="zh-only">SAA + 极区电子 + 宇宙线</span></td><td>2–5 krad/yr</td><td><span class="en-only">Solar-proton exposed</span><span class="zh-only">暴露于太阳质子</span></td></tr>
+      <tr><td>MEO ~20 000 km</td><td><span class="en-only">Inner/outer belt protons+electrons</span><span class="zh-only">内/外辐射带质子+电子</span></td><td>50–150 krad/yr</td><td><span class="en-only">Harshest common orbit</span><span class="zh-only">常用轨道中最恶劣</span></td></tr>
+      <tr><td>GEO</td><td><span class="en-only">Outer-belt electrons, solar protons</span><span class="zh-only">外带电子、太阳质子</span></td><td>10–30 krad/yr</td><td><span class="en-only">Surface charging risk</span><span class="zh-only">表面充电风险</span></td></tr>
+    </table>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Part Radiation Classes</h2>
+    <table>
+      <tr><th><span class="en-only">Class</span><span class="zh-only">等级</span></th><th>TID</th><th>SEL</th><th><span class="en-only">Usage</span><span class="zh-only">用法</span></th></tr>
+      <tr><td><span class="en-only">Commercial COTS</span><span class="zh-only">商用 COTS</span></td><td>2–10 krad</td><td><span class="en-only">unknown</span><span class="zh-only">未知</span></td><td><span class="en-only">Short LEO with lot testing &amp; watchdogs</span><span class="zh-only">短期低轨，需抽测与看门狗</span></td></tr>
+      <tr><td><span class="en-only">Automotive / industrial</span><span class="zh-only">车规/工业级</span></td><td>10–30 krad</td><td><span class="en-only">test needed</span><span class="zh-only">需试验</span></td><td><span class="en-only">Smallsat mainstream</span><span class="zh-only">小卫星主流</span></td></tr>
+      <tr><td><span class="en-only">Rad-tolerant</span><span class="zh-only">辐射耐受</span></td><td>30–100 krad</td><td><span class="en-only">immune-ish</span><span class="zh-only">基本免疫</span></td><td><span class="en-only">Multi-year LEO/GEO</span><span class="zh-only">多年低轨/GEO</span></td></tr>
+      <tr><td><span class="en-only">Rad-hard (QML-V)</span><span class="zh-only">抗辐照（QML-V）</span></td><td>100–1000 krad</td><td><span class="en-only">immune</span><span class="zh-only">免疫</span></td><td><span class="en-only">MEO, long GEO, deep space</span><span class="zh-only">MEO、长寿命 GEO、深空</span></td></tr>
+    </table>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Solar Cycle &amp; Other Environments</h2>
+    <table>
+      <tr><th><span class="en-only">Item</span><span class="zh-only">项目</span></th><th><span class="en-only">Value / behaviour</span><span class="zh-only">数值 / 特性</span></th></tr>
+      <tr><td><span class="en-only">Solar cycle</span><span class="zh-only">太阳活动周期</span></td><td><span class="en-only">~11 yr; F10.7 ≈ 70 (min) – 200+ (max)</span><span class="zh-only">约 11 年；F10.7 ≈ 70（谷）– 200+（峰）</span></td></tr>
+      <tr><td><span class="en-only">Solar proton events</span><span class="zh-only">太阳质子事件</span></td><td><span class="en-only">Days-long, ~a few large events/yr at solar max</span><span class="zh-only">持续数天，峰年每年数次大事件</span></td></tr>
+      <tr><td><span class="en-only">South Atlantic Anomaly</span><span class="zh-only">南大西洋异常区</span></td><td><span class="en-only">Inner belt dips to ~200 km over S. Atlantic; dominates LEO dose &amp; SEU</span><span class="zh-only">内带在南大西洋上空下探至约 200 km；主导低轨剂量与 SEU</span></td></tr>
+      <tr><td><span class="en-only">Surface charging</span><span class="zh-only">表面充电</span></td><td><span class="en-only">GEO/auroral; mitigate with conductive surfaces &amp; grounding</span><span class="zh-only">GEO/极光区；用导电表面与接地缓解</span></td></tr>
+      <tr><td><span class="en-only">Internal charging</span><span class="zh-only">内部充电</span></td><td><span class="en-only">MeV electrons (MEO/GEO storms); limit floating metal, add bleed paths</span><span class="zh-only">MeV 电子（MEO/GEO 磁暴）；避免悬浮金属、设泄放通路</span></td></tr>
+      <tr><td><span class="en-only">UV darkening</span><span class="zh-only">紫外变暗</span></td><td><span class="en-only">Coating α degrades over years (see ThermTools reference)</span><span class="zh-only">涂层 α 逐年退化（见 ThermTools 参考页）</span></td></tr>
+    </table>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>Reliability Rules of Thumb</h2>
+    <table>
+      <tr><th><span class="en-only">Rule</span><span class="zh-only">法则</span></th><th><span class="en-only">Value</span><span class="zh-only">取值</span></th></tr>
+      <tr><td><span class="en-only">Typical unit MTBF (space electronics)</span><span class="zh-only">宇航电子单机典型 MTBF</span></td><td>10⁵–10⁶ h (≈ 11–110 yr)</td></tr>
+      <tr><td><span class="en-only">Radiation design margin (ECSS)</span><span class="zh-only">辐射设计余量（ECSS）</span></td><td>× 2</td></tr>
+      <tr><td><span class="en-only">Typical smallsat R(EOL) target</span><span class="zh-only">小卫星寿命末期可靠度目标</span></td><td>0.80–0.90 (5 yr)</td></tr>
+      <tr><td><span class="en-only">GEO comsat R(EOL) target</span><span class="zh-only">GEO 通信卫星目标</span></td><td>≥ 0.75–0.85 (15 yr)</td></tr>
+      <tr><td><span class="en-only">Standards</span><span class="zh-only">标准</span></td><td>ECSS-E-ST-10-04 (env), ECSS-Q-ST-30, NASA-HDBK-4002A, MIL-HDBK-217</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>📖 How to use</h2>
+    <ol class="howto">
+      <li><span class="en-only">The calculators auto-fill from these values; all are order-of-magnitude for concept trades.</span><span class="zh-only">各计算器的默认值即取自本页；均为方案权衡用的量级数据。</span></li>
+      <li><span class="en-only">For formal environment analysis use SPENVIS / OMERE / CREME96; for MMOD use ORDEM/MASTER.</span><span class="zh-only">正式环境分析用 SPENVIS / OMERE / CREME96；碎片微流星用 ORDEM/MASTER。</span></li>
+    </ol>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer>Space environment & reliability quick reference · belts, classes, rules · nothing leaves your browser.</footer>
+
+<script src="share.js?v=1"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

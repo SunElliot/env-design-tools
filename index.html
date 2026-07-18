@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnvTools — Free Space Environment & Reliability Calculators</title>
+<meta name="description" content="A free toolkit of space environment and reliability calculators: total ionizing dose, single event upsets, atomic oxygen erosion, debris impact probability and reliability/redundancy analysis.">
+<meta name="keywords" content="space environment calculators, radiation dose TID, single event upset, atomic oxygen, orbital debris, reliability redundancy MTBF">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/">
+<meta property="og:title" content="EnvTools — Free Space Environment & Reliability Calculators">
+<meta property="og:description" content="TID, SEU, atomic oxygen, debris and reliability — all free, in your browser.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"EnvTools","url":"https://sunelliot.github.io/env-design-tools/","description":"Free space environment and reliability calculators for spacecraft design."}
+</script>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="pagehead"><div class="inner">
+  <h1>Space Environment &amp; Reliability Tools</h1>
+  <p>Free browser-based calculators for radiation, environment effects and reliability — no signup, nothing uploaded.</p>
+</div></div>
+
+<div class="gallery">
+  <!-- sidebar -->
+  <aside class="sidebar">
+    <h3>Categories</h3>
+    <ul class="cat-list">
+      <li><button data-cat="all" class="active">All tools <span class="ct">6</span></button></li>
+      <li><button data-cat="rad">Radiation <span class="ct">2</span></button></li>
+      <li><button data-cat="env">Environment <span class="ct">2</span></button></li>
+      <li><button data-cat="rel">Reliability <span class="ct">1</span></button></li>
+      <li><button data-cat="ref">Reference <span class="ct">1</span></button></li>
+    </ul>
+  </aside>
+
+  <!-- main -->
+  <div class="main">
+    <div class="main-head">
+      <span class="count" id="count">6 tools</span>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#697086" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="q" type="search" placeholder="Search tools…" data-ph-en="Search tools…" data-ph-zh="搜索工具…" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="tool-grid" id="grid">
+
+      <a class="tcard" href="tid.html" data-cat="rad" data-search="total ionizing dose tid krad shielding rad hard 总剂量 屏蔽 抗辐照">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#fdf2f8"/>
+          <line x1="34" y1="22" x2="34" y2="112" stroke="#e7c3d9" stroke-width="1.5"/>
+          <line x1="34" y1="112" x2="232" y2="112" stroke="#e7c3d9" stroke-width="1.5"/>
+          <path d="M40,26 C90,40 150,86 226,104" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+          <rect x="120" y="30" width="10" height="82" fill="#94a3b8" opacity=".6"/>
+        </svg>
+        <div class="body"><span class="tag">Radiation</span><h3>Total Dose (TID)</h3>
+          <p>Mission dose behind Al shielding by orbit, radiation design margin, part-class verdict.</p></div>
+      </a>
+
+      <a class="tcard" href="seu.html" data-cat="rad" data-search="single event upset seu memory edac scrubbing 单粒子 翻转 纠错">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#eef4ff"/>
+          <g fill="#c9d8f5">
+            <rect x="40" y="40" width="20" height="20"/><rect x="66" y="40" width="20" height="20"/><rect x="92" y="40" width="20" height="20"/><rect x="118" y="40" width="20" height="20"/><rect x="144" y="40" width="20" height="20"/><rect x="170" y="40" width="20" height="20"/><rect x="196" y="40" width="20" height="20"/>
+            <rect x="40" y="66" width="20" height="20"/><rect x="66" y="66" width="20" height="20"/><rect x="118" y="66" width="20" height="20"/><rect x="144" y="66" width="20" height="20"/><rect x="170" y="66" width="20" height="20"/><rect x="196" y="66" width="20" height="20"/>
+            <rect x="40" y="92" width="20" height="20"/><rect x="66" y="92" width="20" height="20"/><rect x="92" y="92" width="20" height="20"/><rect x="118" y="92" width="20" height="20"/><rect x="170" y="92" width="20" height="20"/><rect x="196" y="92" width="20" height="20"/>
+          </g>
+          <rect x="92" y="66" width="20" height="20" fill="#dc2626"/>
+          <rect x="144" y="92" width="20" height="20" fill="#dc2626"/>
+          <line x1="60" y1="18" x2="100" y2="72" stroke="#f59e0b" stroke-width="2.5"/>
+        </svg>
+        <div class="body"><span class="tag">Radiation</span><h3>Single Event Upsets</h3>
+          <p>Upsets per day from memory size and orbit class, MTBU and EDAC scrubbing check.</p></div>
+      </a>
+
+      <a class="tcard" href="atomic-oxygen.html" data-cat="env" data-search="atomic oxygen erosion kapton fluence ram vleo 原子氧 剥蚀">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#eefaf2"/>
+          <rect x="150" y="30" width="16" height="78" fill="#d9944a"/>
+          <path d="M150,30 L150,108" stroke="#b8763a" stroke-width="2"/>
+          <g stroke="#16a34a" stroke-width="2" stroke-linecap="round">
+            <line x1="40" y1="42" x2="140" y2="46"/><line x1="30" y1="66" x2="140" y2="68"/><line x1="44" y1="92" x2="140" y2="90"/>
+          </g>
+          <path d="M150,44 C146,58 146,80 150,94" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+        </svg>
+        <div class="body"><span class="tag">Environment</span><h3>Atomic Oxygen</h3>
+          <p>Ram fluence vs altitude and erosion depth of kapton, silver, teflon over the mission.</p></div>
+      </a>
+
+      <a class="tcard" href="debris.html" data-cat="env" data-search="debris meteoroid impact probability mmod whipple 碎片 微流星 撞击">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#1e2949"/>
+          <rect x="104" y="52" width="52" height="34" rx="5" fill="#3b5bd6"/>
+          <g fill="#94a3d8"><circle cx="50" cy="30" r="2.5"/><circle cx="80" cy="100" r="2"/><circle cx="200" cy="40" r="3"/><circle cx="220" cy="96" r="2"/><circle cx="150" cy="20" r="2"/></g>
+          <line x1="196" y1="24" x2="160" y2="56" stroke="#f59e0b" stroke-width="2.5"/>
+        </svg>
+        <div class="body"><span class="tag">Environment</span><h3>Debris &amp; Meteoroids</h3>
+          <p>Poisson impact probability per particle size class from area, years and altitude.</p></div>
+      </a>
+
+      <a class="tcard" href="reliability.html" data-cat="rel" data-search="reliability mtbf redundancy hot cold standby voting 可靠性 冗余 备份">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#eef4ff"/>
+          <rect x="30" y="56" width="44" height="26" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="98" y="36" width="44" height="26" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="98" y="76" width="44" height="26" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="166" y="56" width="44" height="26" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <g stroke="#9bb8ef" stroke-width="2" fill="none">
+            <path d="M74,69 L86,69 L86,49 L98,49"/><path d="M86,69 L86,89 L98,89"/>
+            <path d="M142,49 L154,49 L154,69 L166,69"/><path d="M142,89 L154,89 L154,69"/>
+          </g>
+        </svg>
+        <div class="body"><span class="tag">Reliability</span><h3>Reliability &amp; Redundancy</h3>
+          <p>Series chain with MTBF and hot/cold/2-of-3 schemes — system R(t) and weakest link.</p></div>
+      </a>
+
+      <a class="tcard" href="reference.html" data-cat="ref" data-search="radiation belts saa part classes solar cycle reference 辐射带 器件等级 参考">
+        <svg class="thumb" viewBox="0 0 260 138" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="260" height="138" fill="#fff7ed"/>
+          <circle cx="130" cy="69" r="22" fill="#2563eb" opacity=".85"/>
+          <ellipse cx="130" cy="69" rx="55" ry="30" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+          <ellipse cx="130" cy="69" rx="90" ry="48" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4"/>
+        </svg>
+        <div class="body"><span class="tag">Reference</span><h3>Environments &amp; Part Classes</h3>
+          <p>Belts &amp; SAA, typical doses by orbit, part radiation classes, solar cycle, standards.</p></div>
+      </a>
+
+      <div class="empty" id="empty" style="display:none">No tools match your search.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  EnvTools · Free space environment &amp; reliability calculators · radiation / AO / debris / MTBF · runs entirely in your browser.
+</footer>
+
+<script>
+const cards = [...document.querySelectorAll('.tcard')];
+const catBtns = [...document.querySelectorAll('.cat-list button')];
+let curCat = 'all', q = '';
+function refresh(){
+  let n = 0;
+  cards.forEach(c=>{
+    const okCat = curCat === 'all' || c.dataset.cat === curCat;
+    const okQ = !q || (c.dataset.search || '').toLowerCase().includes(q);
+    const show = okCat && okQ;
+    c.style.display = show ? '' : 'none';
+    if(show) n++;
+  });
+  const T = window.t || ((a,b)=>a);
+  document.getElementById('count').textContent = n + (n === 1 ? T(' tool',' 个工具') : T(' tools',' 个工具'));
+  document.getElementById('empty').style.display = n ? 'none' : '';
+}
+if(window.onLang) window.onLang(refresh);
+catBtns.forEach(b => b.addEventListener('click', ()=>{
+  curCat = b.dataset.cat;
+  catBtns.forEach(x => x.classList.toggle('active', x === b));
+  refresh();
+}));
+document.getElementById('q').addEventListener('input', e=>{ q = e.target.value.trim().toLowerCase(); refresh(); });
+refresh();
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

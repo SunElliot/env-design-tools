@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomic Oxygen Fluence & Erosion Calculator — Free Online Tool</title>
+<meta name="description" content="Free atomic oxygen calculator for LEO spacecraft. AO fluence on ram surfaces vs altitude and the erosion depth of kapton, silver, teflon and composites over the mission life.">
+<meta name="keywords" content="atomic oxygen erosion, AO fluence, kapton erosion yield, ram surface, LEO materials degradation, VLEO">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/atomic-oxygen.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atomic Oxygen Fluence & Erosion Calculator">
+<meta property="og:description" content="Ram-surface AO fluence vs altitude and material erosion over the mission.">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Atomic Oxygen Fluence & Erosion Calculator","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <a class="home" href="index.html" style="display:block;text-decoration:none">← All tools</a>
+  <ul class="toolnav">
+    <li class="grp">Radiation</li>
+    <li><a href="tid.html">Total Dose (TID)</a></li>
+    <li><a href="seu.html">Single Event Upsets</a></li>
+    <li class="grp">Environment</li>
+    <li><a href="atomic-oxygen.html" class="active">Atomic Oxygen</a></li>
+    <li><a href="debris.html">Debris &amp; Meteoroids</a></li>
+    <li class="grp">Reliability</li>
+    <li><a href="reliability.html">Reliability &amp; Redundancy</a></li>
+    <li class="grp">Reference</li>
+    <li><a href="reference.html">Environments &amp; Part Classes</a></li>
+  </ul>
+</aside>
+<div class="pagemain">
+
+<header>
+  <h1>🌬️ Atomic Oxygen Fluence &amp; Erosion Calculator</h1>
+  <p>Ram-surface AO fluence vs altitude · material erosion depth over the mission</p>
+</header>
+
+<div class="wrap">
+  <div class="preset-bar">
+    <button data-preset="iss">ISS-like 400 km, kapton</button>
+    <button data-preset="vleo">VLEO 300 km, 3 yr</button>
+    <button data-preset="sso">SSO 700 km, silver</button>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="dot"></span>Inputs</h2>
+      <div class="row">
+        <label>Orbit altitude<span class="hint">km, 200–1000</span></label>
+        <input type="number" id="alt" value="400" step="any">
+      </div>
+      <div class="row">
+        <label>Mission life<span class="hint">years</span></label>
+        <input type="number" id="life" value="5" step="any">
+      </div>
+      <div class="row">
+        <label>Material<span class="hint">sets the erosion yield</span></label>
+        <select id="mat" style="width:240px;text-align:left">
+          <option value="kapton" selected>Kapton (3.0×10⁻²⁴ cm³/atom)</option>
+          <option value="silver">Silver (10.5×10⁻²⁴)</option>
+          <option value="mylar">Mylar (3.4×10⁻²⁴)</option>
+          <option value="epoxy">Epoxy/CFRP resin (2.5×10⁻²⁴)</option>
+          <option value="teflon">FEP Teflon (0.05×10⁻²⁴)</option>
+          <option value="custom">Custom (set below)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Erosion yield<span class="hint">×10⁻²⁴ cm³/atom</span></label>
+        <input type="number" id="yield" value="3.0" step="any">
+      </div>
+      <div class="row">
+        <label>Material thickness<span class="hint">µm — for the survival check</span></label>
+        <input type="number" id="thick" value="50" step="any">
+      </div>
+      <div class="note" id="aonote"></div>
+    </div>
+
+    <div class="card results">
+      <h2><span class="dot"></span>Results (ram-facing surface)</h2>
+      <div class="resgrid">
+        <div class="metric"><div class="k">AO number density</div><div class="v"><span id="r_n">–</span> <span class="u">m⁻³</span></div></div>
+        <div class="metric"><div class="k">Ram flux</div><div class="v"><span id="r_flux">–</span> <span class="u">cm⁻²·s⁻¹</span></div></div>
+        <div class="metric"><div class="k">Fluence per year</div><div class="v"><span id="r_fy">–</span> <span class="u">cm⁻²</span></div></div>
+        <div class="metric"><div class="k">Mission fluence</div><div class="v"><span id="r_fm">–</span> <span class="u">cm⁻²</span></div></div>
+        <div class="metric"><div class="k">Erosion rate</div><div class="v"><span id="r_ey">–</span> <span class="u">µm/yr</span></div></div>
+        <div class="metric"><div class="k">Mission erosion depth</div><div class="v"><span id="r_em">–</span> <span class="u">µm</span></div></div>
+      </div>
+      <div id="aoBox" class="margin-box margin-good">–</div>
+    </div>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>📖 How to use</h2>
+    <ol class="howto">
+      <li><span class="en-only">Enter the <b>altitude</b> and <b>material</b>; results apply to <b>ram-facing</b> surfaces — wake surfaces see orders of magnitude less.</span><span class="zh-only">输入<b>高度</b>与<b>材料</b>；结果针对<b>迎风面</b>——背风面通量低几个量级。</span></li>
+      <li><span class="en-only">Below ~500 km AO is the dominant material killer: bare kapton, silver interconnects and many polymers need protective coatings (SiO₂) or substitution.</span><span class="zh-only">约 500 km 以下原子氧是材料的头号威胁：裸聚酰亚胺、银互连与多数聚合物需保护涂层（SiO₂）或换材料。</span></li>
+      <li><span class="en-only">The verdict compares mission erosion with the film thickness — coatings must survive with margin, and pinhole undercutting makes reality worse than the average.</span><span class="zh-only">结论将任务期剥蚀量与薄膜厚度对比——涂层需带余量存活，且针孔下切效应使实际情况比平均值更糟。</span></li>
+      <li><span class="en-only">Densities are mid-solar-activity; VLEO at solar max can be ~3× worse.</span><span class="zh-only">密度按中等太阳活动取值；超低轨太阳峰年约再恶化 3 倍。</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="article en-only">
+      <h2>AO erosion model</h2>
+      <p>Ram flux <code>Φ = n_AO · v_orbit</code>; mission fluence F = Φ × time; erosion depth <code>d = F × E_y</code> with the material erosion yield E_y (cm³/atom, kapton = 3.0×10⁻²⁴ by definition of the standard).</p>
+      <p>Heritage check: ISS-altitude ram kapton erodes tens of µm per year — consistent with LDEF and MISSE flight data. AO also oxidizes silver catastrophically (solar array interconnects) while gold and SiO₂-coated surfaces are essentially immune.</p>
+      <p>All computation runs locally in your browser.</p>
+    </div>
+    <div class="article zh-only">
+      <h2>原子氧剥蚀模型</h2>
+      <p>迎风通量 <code>Φ = n_AO · v_轨道</code>；任务注量 F = Φ × 时间；剥蚀深度 <code>d = F × E_y</code>，E_y 为材料剥蚀率（cm³/原子，聚酰亚胺 = 3.0×10⁻²⁴，为标准基准）。</p>
+      <p>飞行数据校核：空间站高度迎风面聚酰亚胺每年剥蚀数十微米——与 LDEF、MISSE 试验一致。原子氧对银的氧化是灾难性的（帆板互连片），而金与镀 SiO₂ 表面基本免疫。</p>
+      <p>全部计算在你的浏览器本地完成。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer>Free atomic oxygen calculator · fluence & erosion · nothing leaves your browser.</footer>
+
+<script src="share.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+const MU=398600.4418, RE=6378.137;
+/* AO number density m^-3 vs altitude km (mid solar activity, order-of-magnitude) */
+const NAO=[[200,4e15],[250,1.2e15],[300,5e14],[350,2e14],[400,8e13],[450,3.5e13],[500,1.5e13],
+ [550,7e12],[600,3e12],[700,8e11],[800,2e11],[900,6e10],[1000,2e10]];
+const YIELDS={kapton:3.0,silver:10.5,mylar:3.4,epoxy:2.5,teflon:0.05};
+function nAO(alt){
+  if(alt<=NAO[0][0]) return NAO[0][1];
+  if(alt>=NAO[NAO.length-1][0]) return NAO[NAO.length-1][1];
+  for(let ix=0;ix<NAO.length-1;ix++){
+    if(alt>=NAO[ix][0]&&alt<=NAO[ix+1][0]){
+      const w=(alt-NAO[ix][0])/(NAO[ix+1][0]-NAO[ix][0]);
+      return 10**(Math.log10(NAO[ix][1])+w*(Math.log10(NAO[ix+1][1])-Math.log10(NAO[ix][1])));
+    }
+  }
+  return NAO[NAO.length-1][1];
+}
+function applyMat(){
+  const y=YIELDS[$('mat').value];
+  if(y!==undefined) $('yield').value=y;
+}
+function compute(){
+  const alt=num('alt'), life=num('life');
+  if(alt<150||life<=0) return;
+  const n=nAO(alt);
+  const v=Math.sqrt(MU/(RE+alt))*1000;               // m/s
+  const flux=n*v/1e4;                                 // cm^-2 s^-1
+  const fy=flux*3.156e7;
+  const fm=fy*life;
+  const ey=fy*num('yield')*1e-24*1e4;                 // cm/yr → µm/yr
+  const em=ey*life;
+  const thick=num('thick');
+  $('r_n').textContent=n.toExponential(2);
+  $('r_flux').textContent=flux.toExponential(2);
+  $('r_fy').textContent=fy.toExponential(2);
+  $('r_fm').textContent=fm.toExponential(2);
+  $('r_ey').textContent=ey>=0.01?ey.toFixed(2):ey.toExponential(2);
+  $('r_em').textContent=em>=0.01?em.toFixed(1):em.toExponential(2);
+  const box=$('aoBox');
+  if(thick<=0){
+    box.className='margin-box margin-warn';
+    box.textContent=t('Set a material thickness to get a survival verdict.','填写材料厚度以获得存活结论。');
+  }else if(em<=thick*0.3){
+    box.className='margin-box margin-good';
+    box.textContent=t('Erodes '+em.toFixed(1)+' µm of '+thick+' µm over the mission — survives with margin.','任务期剥蚀 '+em.toFixed(1)+' µm（共 '+thick+' µm）——带余量存活。');
+  }else if(em<=thick){
+    box.className='margin-box margin-warn';
+    box.textContent=t('Erodes '+em.toFixed(1)+' of '+thick+' µm — thin margin; consider an SiO₂ coating or thicker film.','剥蚀 '+em.toFixed(1)+' µm（共 '+thick+' µm）——余量偏薄；建议 SiO₂ 涂层或加厚。');
+  }else{
+    box.className='margin-box margin-bad';
+    box.textContent=t('Erosion '+em.toFixed(1)+' µm exceeds the '+thick+' µm film — the material will not survive on ram surfaces.','剥蚀 '+em.toFixed(1)+' µm 超过薄膜厚度 '+thick+' µm——该材料在迎风面无法存活。');
+  }
+  $('aonote').textContent=t('Mid solar activity; VLEO at solar max ~3× worse.','中等太阳活动；超低轨太阳峰年约恶化 3 倍。');
+}
+const presets={
+  iss:{alt:400,life:5,mat:'kapton',thick:50},
+  vleo:{alt:300,life:3,mat:'kapton',thick:50},
+  sso:{alt:700,life:7,mat:'silver',thick:10},
+};
+$('mat').addEventListener('change',()=>{applyMat();compute();});
+document.querySelectorAll('.preset-bar button').forEach(b=>b.addEventListener('click',()=>{
+  const c=presets[b.dataset.preset];
+  for(const k in c)$(k).value=c[k];
+  applyMat();
+  compute();
+}));
+document.querySelectorAll('input,select').forEach(el=>{ if(el.id!=='mat') el.addEventListener('input',compute); });
+if(window.ShareTool) ShareTool.apply();
+compute();
+if(window.ShareTool) ShareTool.initButton();
+if(window.onLang) window.onLang(compute);
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

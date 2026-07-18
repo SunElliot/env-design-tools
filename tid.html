@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Total Ionizing Dose (TID) Calculator — Shielding & Part Class — Free Online Tool</title>
+<meta name="description" content="Free spacecraft total ionizing dose estimator. Annual and mission dose behind aluminum shielding for LEO, SSO, MEO and GEO orbits, with radiation design margin and part-class verdict.">
+<meta name="keywords" content="total ionizing dose, TID calculator, radiation shielding aluminum, krad, radiation design margin, rad-hard parts">
+<link rel="canonical" href="https://sunelliot.github.io/env-design-tools/tid.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Total Ionizing Dose (TID) Calculator">
+<meta property="og:description" content="Mission dose behind Al shielding by orbit, with RDM and part-class verdict.">
+<link rel="stylesheet" href="styles.css?v=1">
+<script src="i18n.js?v=1"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Total Ionizing Dose Calculator","applicationCategory":"EngineeringApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<nav class="topnav">
+  <a class="brand" href="index.html">☄️ EnvTools</a>
+</nav>
+
+<div class="page">
+<aside class="sidebar">
+  <a class="home" href="index.html" style="display:block;text-decoration:none">← All tools</a>
+  <ul class="toolnav">
+    <li class="grp">Radiation</li>
+    <li><a href="tid.html" class="active">Total Dose (TID)</a></li>
+    <li><a href="seu.html">Single Event Upsets</a></li>
+    <li class="grp">Environment</li>
+    <li><a href="atomic-oxygen.html">Atomic Oxygen</a></li>
+    <li><a href="debris.html">Debris &amp; Meteoroids</a></li>
+    <li class="grp">Reliability</li>
+    <li><a href="reliability.html">Reliability &amp; Redundancy</a></li>
+    <li class="grp">Reference</li>
+    <li><a href="reference.html">Environments &amp; Part Classes</a></li>
+  </ul>
+</aside>
+<div class="pagemain">
+
+<header>
+  <h1>☢️ Total Ionizing Dose (TID) Calculator</h1>
+  <p>Annual &amp; mission dose behind Al shielding by orbit · radiation design margin · part-class verdict</p>
+</header>
+
+<div class="wrap">
+  <div class="preset-bar">
+    <button data-preset="leo">LEO 500 km, 3 mm, 5 yr</button>
+    <button data-preset="sso">SSO 800 km, 7 yr</button>
+    <button data-preset="meo">MEO/GPS, 12 yr</button>
+    <button data-preset="geo">GEO, 15 yr</button>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="dot"></span>Inputs</h2>
+      <div class="row">
+        <label>Orbit class<span class="hint">sets the dose-depth curve</span></label>
+        <select id="orbit" style="width:230px;text-align:left">
+          <option value="leo" selected>LEO 500 km / 51.6°</option>
+          <option value="sso">SSO 800 km (polar)</option>
+          <option value="meo">MEO 20 000 km (GPS-like)</option>
+          <option value="geo">GEO 35 786 km</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Aluminum shield thickness<span class="hint">mm equivalent, box walls + structure</span></label>
+        <input type="number" id="shield" value="3" step="any" min="0.5" max="10">
+      </div>
+      <div class="row">
+        <label>Mission life<span class="hint">years</span></label>
+        <input type="number" id="life" value="5" step="any">
+      </div>
+      <div class="row">
+        <label>Radiation design margin<span class="hint">×, ECSS default 2</span></label>
+        <input type="number" id="rdm" value="2" step="any">
+      </div>
+      <div class="row">
+        <label>Part capability<span class="hint">TID rating of the weakest part</span></label>
+        <select id="part" style="width:230px;text-align:left">
+          <option value="5">COTS commercial (~5 krad)</option>
+          <option value="30" selected>Rad-tolerant (~30 krad)</option>
+          <option value="100">Rad-hard (100 krad)</option>
+          <option value="300">Rad-hard (300 krad)</option>
+        </select>
+      </div>
+      <div class="note" id="tidnote"></div>
+    </div>
+
+    <div class="card results">
+      <h2><span class="dot"></span>Results</h2>
+      <div class="resgrid">
+        <div class="metric"><div class="k">Annual dose</div><div class="v"><span id="r_ann">–</span> <span class="u">krad/yr</span></div></div>
+        <div class="metric"><div class="k">Mission dose</div><div class="v"><span id="r_mis">–</span> <span class="u">krad</span></div></div>
+        <div class="metric"><div class="k">Design dose (× RDM)</div><div class="v"><span id="r_des">–</span> <span class="u">krad</span></div></div>
+        <div class="metric"><div class="k">Part capability</div><div class="v"><span id="r_cap">–</span> <span class="u">krad</span></div></div>
+        <div class="metric"><div class="k">Capability margin</div><div class="v"><span id="r_mgn">–</span> <span class="u">×</span></div></div>
+      </div>
+      <div id="tidBox" class="margin-box margin-good">–</div>
+    </div>
+  </div>
+
+  <div class="adslot">Ad placeholder</div>
+
+  <div class="card">
+    <h2><span class="dot"></span>📖 How to use</h2>
+    <ol class="howto">
+      <li><span class="en-only">Pick the <b>orbit class</b> and the equivalent <b>aluminum shielding</b> around the sensitive part (equipment box walls + spacecraft structure, typically 2–4 mm equivalent).</span><span class="zh-only">选择<b>轨道类型</b>与敏感器件周围的等效<b>铝屏蔽厚度</b>（单机壳体 + 整星结构，通常等效 2–4 mm）。</span></li>
+      <li><span class="en-only">Apply the <b>radiation design margin</b> (×2 per ECSS practice) and compare with the weakest part's TID rating.</span><span class="zh-only">按 ECSS 惯例乘 <b>2 倍辐射设计余量</b>，与最弱器件的 TID 指标对比。</span></li>
+      <li><span class="en-only">MEO sits in the proton belt heart — doses are 1–2 orders above LEO; spot shielding or rad-hard parts are mandatory there.</span><span class="zh-only">MEO 位于质子带中心——剂量比 LEO 高 1–2 个量级，必须局部加屏蔽或选抗辐照器件。</span></li>
+      <li><span class="en-only">These curves are order-of-magnitude for early trades — run SPENVIS/OMERE (AE9/AP9 models) for the formal analysis.</span><span class="zh-only">曲线为方案权衡用的量级估计——正式分析请用 SPENVIS/OMERE（AE9/AP9 模型）。</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="article en-only">
+      <h2>Dose vs shielding</h2>
+      <p>TID comes from trapped electrons and protons plus solar protons. Electron-dominated environments (GEO) attenuate fast with shielding; proton-dominated ones (MEO, SAA passes in LEO) flatten out — beyond a few mm of Al, extra shielding buys little against energetic protons.</p>
+      <p>The tool log-interpolates embedded dose-depth tables (solar-max, order-of-magnitude, SHIELDOSE-class results). Rules of thumb: LEO behind 3 mm ≈ 1–3 krad/yr, GEO ≈ 20 krad/yr, MEO ≈ 100 krad/yr.</p>
+      <p>All computation runs locally in your browser.</p>
+    </div>
+    <div class="article zh-only">
+      <h2>剂量与屏蔽</h2>
+      <p>总剂量来自俘获电子、俘获质子与太阳质子。电子主导环境（GEO）随屏蔽厚度衰减很快；质子主导环境（MEO、LEO 的南大西洋异常区）则趋于平坦——超过几毫米铝后再加屏蔽对高能质子收益很小。</p>
+      <p>本工具对内置剂量-深度表（太阳峰年、量级精度、SHIELDOSE 级结果）做对数插值。经验值：LEO 3 mm 后约 1–3 krad/年，GEO 约 20 krad/年，MEO 约 100 krad/年。</p>
+      <p>全部计算在你的浏览器本地完成。</p>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<footer>Free TID estimator · dose vs shielding by orbit · nothing leaves your browser.</footer>
+
+<script src="share.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+/* dose-depth: krad/yr behind [0.5, 1, 2, 3, 5, 10] mm Al (order-of-magnitude, solar max) */
+const MM=[0.5,1,2,3,5,10];
+const DOSE={
+  leo:[20,8,3,1.5,0.8,0.3],
+  sso:[40,15,6,3,1.5,0.6],
+  meo:[5000,1200,300,100,30,6],
+  geo:[1000,300,60,20,6,2],
+};
+function doseAt(orbit,mm){
+  const tab=DOSE[orbit];
+  const x=Math.min(Math.max(mm,MM[0]),MM[MM.length-1]);
+  for(let ix=0;ix<MM.length-1;ix++){
+    if(x>=MM[ix]&&x<=MM[ix+1]){
+      const w=(x-MM[ix])/(MM[ix+1]-MM[ix]);
+      return 10**(Math.log10(tab[ix])+w*(Math.log10(tab[ix+1])-Math.log10(tab[ix])));
+    }
+  }
+  return tab[tab.length-1];
+}
+function compute(){
+  const orbit=$('orbit').value, sh=num('shield'), life=num('life'), rdm=Math.max(num('rdm'),1);
+  if(sh<=0||life<=0) return;
+  const ann=doseAt(orbit,sh);
+  const mis=ann*life;
+  const des=mis*rdm;
+  const cap=parseFloat($('part').value);
+  const mgn=des>0?cap/des:0;
+  const f1=x=>x>=100?Math.round(x).toLocaleString('en-US'):x.toFixed(1);
+  $('r_ann').textContent=f1(ann);
+  $('r_mis').textContent=f1(mis);
+  $('r_des').textContent=f1(des);
+  $('r_cap').textContent=cap;
+  $('r_mgn').textContent=mgn.toFixed(2);
+  const box=$('tidBox');
+  if(mgn>=1){
+    box.className='margin-box margin-good';
+    box.textContent=t('OK: part capability '+cap+' krad ≥ design dose '+f1(des)+' krad (margin ×'+mgn.toFixed(1)+').','满足：器件能力 '+cap+' krad ≥ 设计剂量 '+f1(des)+' krad（余量 ×'+mgn.toFixed(1)+'）。');
+  }else{
+    box.className='margin-box margin-bad';
+    box.textContent=t('Design dose '+f1(des)+' krad exceeds the '+cap+' krad part — add spot shielding, thicker walls, or a harder part class.','设计剂量 '+f1(des)+' krad 超过器件能力 '+cap+' krad——需局部屏蔽、加厚壳体或提高器件等级。');
+  }
+  $('tidnote').textContent=t('Curves are solar-max, order-of-magnitude — confirm with SPENVIS/OMERE for flight.','曲线为太阳峰年量级估计——飞行设计请用 SPENVIS/OMERE 复核。');
+}
+const presets={
+  leo:{orbit:'leo',shield:3,life:5,rdm:2,part:30},
+  sso:{orbit:'sso',shield:3,life:7,rdm:2,part:30},
+  meo:{orbit:'meo',shield:5,life:12,rdm:2,part:300},
+  geo:{orbit:'geo',shield:3,life:15,rdm:2,part:100},
+};
+document.querySelectorAll('.preset-bar button').forEach(b=>b.addEventListener('click',()=>{
+  const c=presets[b.dataset.preset];for(const k in c)$(k).value=c[k];compute();}));
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',compute));
+if(window.ShareTool) ShareTool.apply();
+compute();
+if(window.ShareTool) ShareTool.initButton();
+if(window.onLang) window.onLang(compute);
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

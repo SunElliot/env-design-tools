@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sunelliot.github.io/env-design-tools/sitemap.xml
